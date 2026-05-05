@@ -1,0 +1,21 @@
+name: transcribe-specs
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+  - ffmpeg
+  - pytorch::pytorch=2.4.1
+  - pytorch::torchaudio=2.4.1
+  - pytorch::pytorch-cuda=12.1
+  - pip:
+    - faster-whisper==1.1.1
+    - notebook
+    - ipykernel
+    - python-dotenv
+    - openai>=1.0.0
+    - pytest
+    - pytest-cov

@@ -1,0 +1,21 @@
+version: "3.8"
+
+services:
+  transcribe:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: transcribe-specs:latest
+    # ─── Acceso a GPU NVIDIA ───
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    volumes:
+      - ../videos:/app/videos        # Coloca tus videos aquí
+      - ../output:/app/output        # Las transcripciones saldrán aquí
+    environment:
+      - CUDA_VISIBLE_DEVICES=0

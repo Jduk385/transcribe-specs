@@ -1,0 +1,44 @@
+# Videos y modelos descargados (pesados, no van al repo)
+videos/
+output/
+*.mp3
+*.mp4
+*.wav
+*.mkv
+*.avi
+
+# Modelos de Whisper descargados automáticamente
+~/.cache/huggingface/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+.venv
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Conda
+*.egg-info/
+dist/
+build/
+
+# IDEs
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# mypy cache
+.mypy_cache/
+
+# pytest cache
+.pytest_cache/
+
+# Agent Tools Lite
+.atl/
