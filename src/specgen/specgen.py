@@ -11,10 +11,16 @@ Uso:
 """
 
 import argparse
+from pathlib import Path
 
 try:
     from dotenv import load_dotenv
-    load_dotenv()
+
+    def _load_repo_dotenv() -> None:
+        load_dotenv(dotenv_path=Path(__file__).resolve().parents[2] / ".env")
+
+
+    _load_repo_dotenv()
 except ImportError:
     pass  # python-dotenv es opcional; variables del entorno se usan si no está
 
@@ -26,7 +32,7 @@ from src.specgen.writer import write_specs
 
 def generate_specs(
     input_path: str,
-    model: str = DEFAULT_MODEL,
+    model: str | None = DEFAULT_MODEL,
     output_dir: str = "output/specs",
 ) -> list[str]:
     """Orquesta el pipeline completo: load → generate → format → write.

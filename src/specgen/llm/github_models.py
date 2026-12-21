@@ -7,11 +7,11 @@ Proveedor de LLM usando GitHub Models (OpenAI SDK con base_url override).
 import json
 import os
 
-from openai import OpenAI
+from openai import APIStatusError, OpenAI
 
 from src.specgen.llm.base import LLMProvider
 
-_BASE_URL = "https://models.inference.ai.azure.com"
+_BASE_URL = "https://models.github.ai/inference"
 
 _SYSTEM_PROMPT = (
     "Eres un analista ágil experto en redacción de historias de usuario.\n"
@@ -41,7 +41,7 @@ class GitHubModelsProvider(LLMProvider):
         EnvironmentError: Si GITHUB_TOKEN no está definido en el entorno.
     """
 
-    def __init__(self, model: str = "gpt-5") -> None:  # default via DEFAULT_MODEL en __init__.py
+    def __init__(self, model: str = "GPT-5.4 mini") -> None:  # default via DEFAULT_MODEL en __init__.py
         token = os.environ.get("GITHUB_TOKEN")
         if not token:
             raise EnvironmentError(
@@ -81,6 +81,15 @@ class GitHubModelsProvider(LLMProvider):
                     "La respuesta del LLM no contiene una lista 'stories'."
                 )
             return stories
+        except APIStatusError as exc:
+            if exc.status_code == 410:
+                raise RuntimeError(
+                    "[ERROR] GitHub Models fue retirado (HTTP 410). "
+                    "Usá el proveedor 'copilot' o 'fallback'."
+                ) from exc
+            raise RuntimeError(
+                f"[ERROR] Falla en la API del LLM: {exc}"
+            ) from exc
         except (json.JSONDecodeError, KeyError, ValueError) as exc:
             raise RuntimeError(
                 f"[ERROR] Respuesta del LLM malformada: {exc}"
@@ -89,3 +98,4 @@ class GitHubModelsProvider(LLMProvider):
             raise RuntimeError(
                 f"[ERROR] Falla en la API del LLM: {exc}"
             ) from exc
+

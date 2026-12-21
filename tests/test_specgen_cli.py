@@ -11,6 +11,7 @@ Escenarios del spec:
 import json
 import os
 from unittest.mock import MagicMock, patch
+from pathlib import Path
 
 
 # ── Helper ───────────────────────────────────────────────────────────────────
@@ -55,8 +56,8 @@ def test_generate_specs_calls_pipeline_in_order(tmp_path):
         from src.specgen.specgen import generate_specs
         paths = generate_specs(str(input_file), output_dir=output_dir)
 
-    # get_provider fue llamado con el modelo default
-    mock_get_provider.assert_called_once_with(model="gpt-5")
+    # get_provider fue llamado con el modelo default (None para Copilot CLI)
+    mock_get_provider.assert_called_once_with(model=None)
     # generate fue llamado con el texto cargado
     mock_provider.generate.assert_called_once_with(
         "Necesitamos login con OAuth."
@@ -140,3 +141,16 @@ def test_generate_specs_with_json_input(tmp_path):
         "Necesitamos dashboard de métricas."
     )
     assert len(paths) == 1
+
+
+def test_specgen_loads_dotenv_from_repo_root():
+    """El módulo usa un path explícito al .env del repo."""
+    expected = Path(__file__).resolve().parents[1] / ".env"
+
+    with patch("dotenv.load_dotenv") as mock_load_dotenv:
+        import importlib
+        import src.specgen.specgen as specgen_module
+
+        importlib.reload(specgen_module)
+
+    mock_load_dotenv.assert_called_with(dotenv_path=expected)
