@@ -27,7 +27,12 @@ import requests
 
 try:
     from dotenv import load_dotenv
-    load_dotenv()
+
+    def _load_repo_dotenv() -> None:
+        load_dotenv(dotenv_path=Path(__file__).resolve().parents[2] / ".env")
+
+
+    _load_repo_dotenv()
 except ImportError:
     pass  # python-dotenv es opcional
 

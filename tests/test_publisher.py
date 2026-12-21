@@ -16,6 +16,7 @@ Escenarios del spec:
 """
 
 import os
+import importlib
 import pytest
 import requests
 from pathlib import Path
@@ -480,3 +481,15 @@ def test_publish_error_on_search_exception(tmp_path):
     ok_results = [r for r in results if r["status"] == "created"]
     assert len(error_results) == 1
     assert len(ok_results) == 1
+
+
+def test_publisher_loads_dotenv_from_repo_root():
+    """El módulo usa un path explícito al .env del repo."""
+    expected = Path(__file__).resolve().parents[1] / ".env"
+
+    with patch("dotenv.load_dotenv") as mock_load_dotenv:
+        import src.jira_publisher.publisher as publisher_module
+
+        importlib.reload(publisher_module)
+
+    mock_load_dotenv.assert_called_with(dotenv_path=expected)
